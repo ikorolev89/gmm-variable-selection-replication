@@ -1,0 +1,12 @@
+/output/
+/.r-library/
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+*.so
+*.o
+*.dll
+*.dylib

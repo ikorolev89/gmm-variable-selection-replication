@@ -1,0 +1,222 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,float,setspace,microtype}
+\usepackage{pgfplots,pgfplotstable,fancyhdr}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks,pdfauthor={Ivan Korolev},
+ pdftitle={Variable Selection and Estimation Error in GMM -- Replication results}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Variable Selection and Estimation Error in GMM}
+\fancyhead[R]{\small Ivan Korolev}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\newcommand{\tabnote}[1]{\par\medskip
+  \begin{minipage}{\textwidth}
+  \footnotesize\singlespacing\emph{Notes.} #1
+  \end{minipage}}
+\makeatletter
+\newcommand{\inputtable}[1]{\@@input #1 }
+\makeatother
+\newcommand{\signaltable}[4]{%
+\begin{table}[H]
+\centering
+\caption{#2}
+\label{tab:#1}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cl*{6}{r}@{}}
+\toprule
+ & & \multicolumn{3}{c}{#3} & \multicolumn{3}{c}{#4}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+$c$ & Procedure & Exact (\%) & Penalized & GMM & Exact (\%) & Penalized & GMM\\
+\midrule
+\inputtable{tables/#1.tex}
+\bottomrule
+\end{tabular*}
+\tabnote{Exact is the percentage of 10,000 draws on which the procedure
+selects precisely regressors 1, 3, and 5. Elastic net denotes the adaptive elastic net. Penalized and GMM report
+full-vector RMSE for the penalized fit and unpenalized GMM on the
+indicated model, respectively. Bold type marks the lowest feasible
+RMSE before rounding for each $c$ and column group. A dagger means
+that the paired 95\% Monte Carlo interval for the percentage gap
+between the two lowest feasible RMSEs includes zero.}
+\end{table}}
+
+\begin{document}
+\onehalfspacing
+\section*{Replication results}
+I use 10,000 paired draws per design and sample size. The multiplier
+$c$ changes all three nonzero coefficients while holding the first stages
+fixed. The oracle knows the relevant regressors. I rank the nine feasible
+estimators before rounding.
+\signaltable{signal1}{Selection and estimation in Design~1, $\theta_0=c(0.8,0,0.7,0,0.9)'$}{$n=100$}{$n=1{,}000$}
+\clearpage
+\section*{Estimation and selection}
+The smallest nonzero coefficient in Design~2 is on regressor 5.
+The two table panels use the same four signal levels as in Design~1.
+\signaltable{signal2}{Selection and estimation in Design~2, $\theta_0=c(2,0,1,0,0.5)'$}{$n=100$}{$n=1{,}000$}
+\clearpage
+\section*{Methods and tuning criteria}
+\renewcommand{\thetable}{A.\arabic{table}}
+\setcounter{table}{0}
+\begin{table}[H]
+\centering
+\caption{Model selection and estimation with all six instruments}
+\label{tab:guide}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Procedure & How I choose the model & Estimates I report\\
+\midrule
+Oracle GMM & True model given & GMM on $A$\\
+Unrestricted GMM & All regressors given & GMM on all five\\
+AIC and BIC & Minimum over 32 scores & GMM on selected model\\
+Adaptive elastic net & Minimum over three scores & Penalized fit and refit\\
+Normalized Lasso & Score at Lasso knots & Penalized fit and refit\\
+Bridge GMM & Iterative deletion & Penalized fit and refit\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\renewcommand{\thetable}{B.\arabic{table}}
+\setcounter{table}{0}
+For the adaptive elastic net, Caner and Zhang (2014) use $n\log Q+k\log n$
+after rescaling. The criterion of Caner, Han, and Lee (2018) reduces to
+$Q+k\log n$ in these designs. I set all three penalties equal and
+try $10^{-6}$, 1, and 10.
+\begin{table}[H]
+\centering
+\caption{Adaptive elastic net under two tuning criteria}
+\label{tab:signalcriteria}
+\small
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rccrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Caner and Zhang} &
+        \multicolumn{3}{c}{Caner, Han, and Lee}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+$n$ & Design & $c$ & Exact (\%) & Penalized & Refitted & Exact (\%) & Penalized & Refitted\\
+\midrule
+\inputtable{tables/signal_criteria.tex}
+\bottomrule
+\end{tabular*}
+\tabnote{Exact gives the percentage of 10,000 paired draws on which the
+selected model contains exactly regressors 1, 3, and 5. Penalized
+and Refitted give RMSE over all five coefficients before and after
+refitting by unpenalized GMM. Both criteria use the same centered weight and the same three
+candidate fits. The last three columns reproduce the elastic net entries
+in Tables~\ref{tab:signal1} and~\ref{tab:signal2}.}
+\end{table}
+\clearpage
+\section*{The adaptive elastic net grid}
+I use the criterion of Caner, Han, and Lee (2018) and vary the preliminary
+Lasso, adaptive Lasso, and ridge penalties. The three grids are
+$\{10^{-6},1,10\}$, all integer powers of ten from $10^{-6}$ to $10$,
+and all integer powers of ten from $10^{-10}$ to $100$. I either set
+all three penalties equal or vary them independently.
+\begin{table}[H]
+\centering
+\caption{Refitted elastic net relative to AIC at $n=100$ and $c=1$}
+\label{tab:elasticgrids}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrc@{}}
+\toprule
+Grid & Triples & Exact (\%) & Omit (\%) & Extra (\%) & RMSE & Gap (\%) & 95\% interval\\
+\midrule
+\inputtable{tables/elastic_grids.tex}
+\bottomrule
+\end{tabular*}
+\tabnote{Each triple gives the preliminary Lasso, adaptive Lasso,
+and ridge tuning parameters. Exact gives the percentage of draws
+on which the true model is selected. Omit and Extra give the
+percentages on which the model omits at least one relevant regressor
+and includes at least one irrelevant regressor, respectively.
+The two events can occur together. The gap is
+$100(\widehat r_{\rm refitted\ elastic\ net}/\widehat r_{\rm AIC}-1)$,
+where $\widehat r$ denotes full-vector RMSE. Negative gaps favor
+the elastic net. I compute pointwise intervals from 10,000 paired
+draws.}
+\end{table}
+\clearpage
+\section*{Paired comparisons}
+\renewcommand{\thetable}{C.\arabic{table}}
+\setcounter{table}{0}
+I compare the two lowest feasible RMSEs on the same draws. The
+intervals use the delta method on the log RMSE ratio and account for
+the covariance between the losses of the two estimators.
+\begin{table}[H]
+\centering
+\caption{Percentage gap between the two lowest feasible RMSEs}
+\label{tab:signalpairs}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rcc llrr@{}}
+\toprule
+$n$ & Design & $c$ & First & Second & Gap (\%) & 95\% interval\\
+\midrule
+\inputtable{tables/signal_pairs.tex}
+\bottomrule
+\end{tabular*}
+\tabnote{The gap is $100(\widehat r_{\rm second}/\widehat r_{\rm first}-1)$.
+Lasso denotes the normalized Lasso and bridge denotes bridge GMM.
+Refitted estimates use unpenalized GMM on the selected model.
+The pointwise 95\% Monte Carlo intervals treat each pair as fixed.
+They do not adjust for selecting the pair after observing the RMSEs
+or for multiple comparisons.}
+\end{table}
+\clearpage
+\section*{First-stage overlap}
+\renewcommand{\thefigure}{D.\arabic{figure}}
+I vary the overlap between the first stages of the two irrelevant
+regressors and that of regressor 5. Both designs use the same
+levels of overlap. A ratio below one favors selection over unrestricted GMM.
+\begin{figure}[H]
+ \centering
+ \caption{Full-vector RMSE relative to unrestricted GMM at $n=100$ and $c=1$}
+ \label{fig:overlap}
+ \input{tables/overlap.tex}
+ \definecolor{designblue}{HTML}{005A79}
+ \definecolor{designorange}{HTML}{B04313}
+ \newcommand{\overlappanel}[2]{%
+  \begin{tikzpicture}
+   \begin{axis}[
+    width=.255\linewidth,height=2.45cm,scale only axis,
+    xmin=-.30,xmax=3.30,ymin=.50,ymax=1.10,
+    xtick={0,1,2,3},xticklabels={$0$,$0.50$,$0.80$,$0.95$},
+    ytick={.6,.8,1},
+    axis line style={draw=none},tick style={draw=none},
+    ticklabel style={font=\small},ymajorgrids,grid style={black!13},
+    title={#1},title style={font=\small\bfseries},
+    every axis plot/.append style={thick,mark size=1.8pt,
+      error bars/y dir=both,error bars/y explicit,
+      error bars/error bar style={line width=.7pt,solid}}]
+    \draw[black!70,thin] (axis cs:-.30,1)--(axis cs:3.30,1);
+    \addplot[designblue,mark=*] table[x expr=\thisrow{pos}-.055,
+       y=#2,y error minus=#2lo,y error plus=#2hi]{\overlapOne};
+    \addplot[designorange,dashed,mark=square*,mark options={solid}]
+       table[x expr=\thisrow{pos}+.055,
+       y=#2,y error minus=#2lo,y error plus=#2hi]{\overlapTwo};
+   \end{axis}
+  \end{tikzpicture}}
+ \smallskip
+ \tikz[baseline=-.5ex]{\draw[designblue,thick] (0,0)--(.7,0);
+   \fill[designblue] (.35,0) circle (1.65pt);} Design 1\qquad
+ \tikz[baseline=-.5ex]{\draw[designorange,thick,dashed] (0,0)--(.7,0);
+   \fill[designorange] (.35,0) ++(-1.65pt,-1.65pt) rectangle ++(3.3pt,3.3pt);} Design 2\par\medskip
+ \overlappanel{AIC}{aic}\hspace{.08\linewidth}
+ \overlappanel{BIC}{bic}\par\medskip
+ \overlappanel{Refitted Lasso}{post}\hfill
+ \overlappanel{Refitted bridge GMM}{bridge}\hfill
+ \overlappanel{Refitted elastic net}{post_elastic}\par
+ \smallskip First-stage overlap $\eta$\par\medskip
+ \begin{minipage}{\linewidth}
+ \footnotesize\singlespacing\emph{Notes.} For each procedure, I report the RMSE of unpenalized
+ GMM on the selected model relative to unrestricted GMM. The bars give
+ pointwise 95\% Monte Carlo intervals based on 10,000 paired draws.
+ I space the four values of $\eta$ equally and offset the two series.
+ \end{minipage}
+\end{figure}
+\end{document}
