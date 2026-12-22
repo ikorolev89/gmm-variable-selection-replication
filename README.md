@@ -2,7 +2,7 @@
 
 **Ivan Korolev** · Replication package for the paper and online appendix
 
-[Tables and figure (PDF)](docs/results.pdf) · [Numerical checks](docs/claims.md) · [Tuning grids](docs/grid.md) · [Replication guide](docs/REPLICATION.md)
+[Tables and figure (PDF)](docs/results.pdf) · [Numerical checks](docs/claims.md) · [Tuning grids](docs/grid.md) · [Map from paper to files](docs/REPLICATION.md#map-from-the-paper-to-the-files)
 
 The simulations compare five methods for selecting regressors in a linear instrumental variables model. They measure both the probability of selecting the true model and estimation error across all five coefficients. The code generates all observations from the seeds in Appendix C.1. No external data are needed.
 
@@ -29,6 +29,6 @@ This runs 10,000 paired draws per design and sample size, evaluates the four sig
 
 A successful full run writes to `output/full/`. Start with `claims.md` for the comparisons in the text, `grid.md` for the elastic net experiment, and `summary/rankings.csv` for unrounded estimates. The `tables/` directory contains the numerical LaTeX inputs. The PDF is optional.
 
-The full run checks 3,140 summary rows, 71 comparisons in the text, the five numerical tables, and all 40 ratios and paired intervals in Figure D.1. A failed check stops the run and keeps the diagnostics. Earlier successful runs are preserved under `output/previous-*/`.
+The full run verifies 3,140 summary rows and performs 83 numerical checks for the text. It reproduces the five numerical tables and all 40 ratios and paired intervals in Figure D.1. The report also includes the descriptive Table A.1. A failed check stops the run and keeps the diagnostics. Earlier successful runs are preserved under `output/previous-*/`.
 
-The package covers the paper and its online appendix. The separate research supplement and exploratory experiments are outside its scope.
+The [file guide](docs/REPLICATION.md#map-from-the-files-to-the-paper) identifies the results used in the paper and online appendix and explains the additional pairwise comparisons and diagnostics.

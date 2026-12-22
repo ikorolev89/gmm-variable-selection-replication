@@ -72,14 +72,16 @@ lasso_fit <- function(x, xn, norms, v, n, full) {
   beta <- t(path$beta) / norms
   beta[abs(beta) < 1e-10] <- 0
   stopifnot(ncol(beta) < 101L, ncol(beta) == length(path$lambda) + 1L)
-  score <- colSums((v - x %*% beta)^2) + log(n) * colSums(abs(beta) > 1e-10)
+  residuals <- v - x %*% beta
+  score <- colSums(residuals^2) + log(n) * colSums(abs(beta) > 1e-10)
   j <- which.min(score)
   b <- beta[, j]
-  lambda <- c(path$lambda, 0)[j]
-  corr <- drop(crossprod(x, v - x %*% b))
-  active <- abs(b) > 1e-10
-  kkt <- max(0, abs(corr[active] - lambda * norms[active] * sign(b[active])),
-             abs(corr[!active]) - lambda * norms[!active])
+  # Appendix C.1 checks every knot, including the unpenalized endpoint.
+  threshold <- tcrossprod(norms, c(path$lambda, 0))
+  corr <- crossprod(x, residuals)
+  active <- beta != 0
+  kkt <- max(0, abs(corr[active] - threshold[active] * sign(beta[active])),
+             abs(corr[!active]) - threshold[!active])
   list(beta = b, kkt = kkt, endpoint = max(abs(beta[, ncol(beta)] - full)))
 }
 

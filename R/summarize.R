@@ -80,7 +80,8 @@ summarize_cell <- function(est, theta, cell, overlap = FALSE) {
   }, numeric(7)))
   pairs <- data.frame(ab, comp)
   if (overlap) {
-    tab <- tab[, c("method","draws","rmse","correct","exact","omission","extra","rank","max_abs")]
+    tab <- tab[, c("method", "draws", "rmse", "correct", "exact", "omission", "extra",
+                   "rank", "max_abs", "mse_omitted", "mse_retained", "mse_irrelevant")]
     pairs <- pairs[, c("method","reference","ratio","log_ratio_mcse","low","high")]
   }
   list(stats = data.frame(cell, tab, row.names = NULL),
